@@ -1,0 +1,15 @@
+{
+  "version": "1.0.0",
+  "date": "2026-05-08",
+  "changes": {
+    "zh-CN": [
+      { "type": "feature", "content": "从模板初始化子应用" }
+    ],
+    "en-US": [
+      { "type": "feature", "content": "Initialize sub-app from template" }
+    ],
+    "vi": [
+      { "type": "feature", "content": "Khởi tạo ứng dụng con từ mẫu" }
+    ]
+  }
+}

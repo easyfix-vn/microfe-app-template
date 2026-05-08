@@ -1,0 +1,16 @@
+{
+  "app_id": "TEMPLATE_APP_ID",
+  "copyright_short": "TEMPLATE_COPYRIGHT_SHORT",
+  "copyright_full": "TEMPLATE_COPYRIGHT_FULL",
+  "display_name": "TEMPLATE_DISPLAY_NAME",
+  "display_name_i18n": {
+    "zh-CN": "TEMPLATE_DISPLAY_NAME_ZH",
+    "en-US": "TEMPLATE_DISPLAY_NAME_EN",
+    "vi": "TEMPLATE_DISPLAY_NAME_VI"
+  },
+  "icon": {
+    "light": "/icons/icon_light.svg",
+    "dark": "/icons/icon_dark.svg"
+  },
+  "supportedLocales": ["zh-CN", "en-US", "vi"]
+}
