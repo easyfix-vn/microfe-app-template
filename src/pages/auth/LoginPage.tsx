@@ -5,7 +5,18 @@ import { useTranslation } from 'react-i18next'
 import 'cap-widget'
 import type { CapErrorEvent, CapSolveEvent, CapWidget } from 'cap-widget'
 import { Info } from 'lucide-react'
-import { EasyPasswordInput, Popover, PopoverContent, PopoverTrigger } from '@easyfix/console-ui'
+import {
+  DataList,
+  DataListItem,
+  DataListLabel,
+  DataListValue,
+  EasyInput,
+  EasyPasswordInput,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  toastManager,
+} from '@easyfix/console-ui'
 import { passwordLogin, verifyOtp } from '@/api/auth'
 import type { UserInfo } from '@/types'
 import { LocaleSwitch } from '@/components/LocaleSwitch'
@@ -83,22 +94,22 @@ function LoginHeader({ title }: LoginHeaderProps) {
               onMouseEnter={() => setOpen(true)}
               onMouseLeave={() => setOpen(false)}
             >
-              <div className="space-y-2 p-3">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-muted-foreground">App ID</span>
-                  <span className="font-mono text-foreground">{appConfig.app_id}</span>
-                </div>
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-muted-foreground">{t('version.currentVersion')}</span>
-                  <span className="font-mono text-foreground">v{__APP_VERSION__}</span>
-                </div>
+              <DataList labelMinWidth={120} className="p-3">
+                <DataListItem>
+                  <DataListLabel>App ID</DataListLabel>
+                  <DataListValue className="font-mono">{appConfig.app_id}</DataListValue>
+                </DataListItem>
+                <DataListItem>
+                  <DataListLabel>{t('version.currentVersion')}</DataListLabel>
+                  <DataListValue className="font-mono">v{__APP_VERSION__}</DataListValue>
+                </DataListItem>
                 {buildTime && (
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-muted-foreground">{t('version.buildTime', 'Build Time')}</span>
-                    <span className="font-mono text-foreground">{buildTime}</span>
-                  </div>
+                  <DataListItem>
+                    <DataListLabel>{t('version.buildTime', 'Build Time')}</DataListLabel>
+                    <DataListValue className="font-mono">{buildTime}</DataListValue>
+                  </DataListItem>
                 )}
-              </div>
+              </DataList>
             </PopoverContent>
           </Popover>
         </div>
@@ -128,6 +139,11 @@ export function LoginPage() {
   const [otpCode, setOtpCode] = useState('')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+
+  function showError(message: string) {
+    setError(message)
+    toastManager.add({ title: message, type: 'error', position: 'top-center' } as Parameters<typeof toastManager.add>[0])
+  }
 
   useEffect(() => {
     const widget = capRef.current
@@ -168,12 +184,12 @@ export function LoginPage() {
     setError('')
 
     if (!account.trim() || !password) {
-      setError(t('login.validation.required'))
+      showError(t('login.validation.required'))
       return
     }
 
     if (CAP_ENDPOINT && !capToken) {
-      setError(t('login.captcha.required'))
+      showError(t('login.captcha.required'))
       return
     }
 
@@ -188,7 +204,7 @@ export function LoginPage() {
         }
       })
       .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : t('errors.request'))
+        showError(err instanceof Error ? err.message : t('errors.request'))
         capRef.current?.reset?.()
         setCapToken('')
       })
@@ -199,7 +215,7 @@ export function LoginPage() {
     event.preventDefault()
     setError('')
     if (!otpCode.trim()) {
-      setError(t('login.otp.required'))
+      showError(t('login.otp.required'))
       return
     }
     setSubmitting(true)
@@ -208,7 +224,7 @@ export function LoginPage() {
         saveAndRedirect(data.access_token, data.member)
       })
       .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : t('errors.request'))
+        showError(err instanceof Error ? err.message : t('errors.request'))
         setOtpCode('')
       })
       .finally(() => setSubmitting(false))
@@ -258,8 +274,8 @@ export function LoginPage() {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-5">
             <LoginHeader title={t('login.form.title')} />
-            <input
-              className={inputClassName}
+            <EasyInput
+              size="lg"
               value={account}
               onChange={(e) => setAccount(e.target.value)}
               placeholder={t('login.form.accountPlaceholder')}
@@ -267,8 +283,7 @@ export function LoginPage() {
               autoFocus
             />
             <EasyPasswordInput
-              height="comfortable"
-              className="w-full rounded-lg text-sm [&_input]:border-input [&_input]:transition-all [&_input]:duration-200 [&_input:focus]:border-primary [&_input:focus]:ring-2 [&_input:focus]:ring-primary/20"
+              size="lg"
               value={password}
               onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
               placeholder={t('login.form.passwordPlaceholder')}

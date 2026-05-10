@@ -190,6 +190,8 @@ input {
 .collapsible-content[data-state='closed'] { animation: collapsible-close 160ms cubic-bezier(0.4, 0, 0.2, 1); overflow: hidden; }
 
 cap-widget {
+  display: block;
+  width: 100%;
   --cap-background: var(--background);
   --cap-border-color: var(--border);
   --cap-border-radius: var(--radius);
